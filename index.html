@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Firebase Firestore Demo</title>
+    <meta charset="UTF-8" />
+  </head>
+  <body>
+    <h1>Simple Firebase Demo</h1>
+
+    <input id="nameInput" placeholder="Your name" />
+    <input id="scoreInput" type="number" placeholder="Your score" />
+    <button id="saveBtn">Save to Cloud</button>
+
+    <h2>Last saved from Cloud:</h2>
+    <pre id="output">Nothing yet</pre>
+
+    <!-- Firebase + Firestore (from CDN) -->
+    <script type="module">
+      // 1. Import what we need from Firebase
+      import { initializeApp } from "firebase/app";
+      import {
+        getFirestore,
+        doc,
+        setDoc,
+        getDoc,
+      } from "firebase/app";
+
+      // 2. Your web app's Firebase configuration (COPY FROM CONSOLE)
+      const firebaseConfig = {
+        apiKey: "AIzaSyB4lN8X3CbalynBNRpOlKBEDxVBLptKaPg",
+        authDomain: "storagedemo-57b8d.firebaseapp.com",
+        projectId: "storagedemo-57b8d",
+        storageBucket: "storagedemo-57b8d.firebasestorage.app",
+        messagingSenderId: "868178546238",
+        appId: "1:868178546238:web:6afdd756621d7b32c10b6f"
+      };
+
+      // 3. Initialize Firebase + Firestore
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app);
+
+      const nameInput = document.getElementById("nameInput");
+      const scoreInput = document.getElementById("scoreInput");
+      const saveBtn = document.getElementById("saveBtn");
+      const output = document.getElementById("output");
+
+      // 4. Function to load data from Firestore
+      async function loadData() {
+        const ref = doc(db, "scores", "demoUser"); // collection: scores, doc: demoUser
+        const snap = await getDoc(ref);
+
+        if (snap.exists()) {
+          output.textContent = JSON.stringify(snap.data(), null, 2);
+        } else {
+          output.textContent = "No data found in Firestore yet.";
+        }
+      }
+
+      // 5. Save data when button clicked
+      saveBtn.onclick = async () => {
+        const name = nameInput.value;
+        const score = Number(scoreInput.value);
+
+        const ref = doc(db, "scores", "demoUser"); // same place
+        await setDoc(ref, { name, score });
+
+        output.textContent = "Saved! Reloading from Firestore...";
+        await loadData();
+      };
+
+      // 6. Load data on page load
+      loadData();
+    </script>
+  </body>
+</html>
